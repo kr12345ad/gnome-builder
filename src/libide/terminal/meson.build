@@ -3,8 +3,10 @@ libide_include_directories += include_directories('.')
 
 libide_terminal_generated_headers = []
 
-# Ensure we have PCRE2 available
-cc.has_header('pcre2.h', required: true)
+# Ensure we have PCRE2 available (resolve via pkg-config so that non-default
+# prefixes, such as a Homebrew keg on macOS, are found correctly)
+libpcre2_dep = dependency('libpcre2-8', version: '>= 10.30')
+cc.has_header('pcre2.h', required: true, dependencies: libpcre2_dep)
 
 #
 # Public API Headers

@@ -168,6 +168,11 @@ ide_application_load_typelibs (IdeApplication *self)
   g_assert (IDE_IS_APPLICATION (self));
 
   g_irepository_prepend_search_path (PACKAGE_LIBDIR"/gnome-builder/girepository-1.0");
+  {
+    const char *typelib_dir = g_getenv ("GNOME_BUILDER_TYPELIB_DIR");
+    if (typelib_dir != NULL)
+      g_irepository_prepend_search_path (typelib_dir);
+  }
 
   /* Ensure that we have all our required GObject Introspection packages
    * loaded so that plugins don't need to require_version() as that is
@@ -214,6 +219,11 @@ ide_application_startup (GApplication *app)
   /* Setup access to private icons dir */
   icon_theme = gtk_icon_theme_get_for_display (gdk_display_get_default ());
   gtk_icon_theme_add_search_path (icon_theme, PACKAGE_ICONDIR);
+  {
+    const char *icon_dir = g_getenv ("GNOME_BUILDER_ICONDIR");
+    if (icon_dir != NULL)
+      gtk_icon_theme_add_search_path (icon_theme, icon_dir);
+  }
 
   /* Add custom style locations for gtksourceview schemes */
   styles = gtk_source_style_scheme_manager_get_default ();

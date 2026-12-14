@@ -79,6 +79,8 @@ if safe_path == ''
     safe_path = '/usr/bin:/bin:/usr/pkg/bin:/usr/local/bin'
   elif host_machine.system() == 'openbsd'
     safe_path = '/usr/bin:/bin:/usr/X11R6/bin:/usr/local/bin'
+  elif host_machine.system() == 'darwin'
+    safe_path = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin'
   else
     safe_path = '/usr/bin:/bin'
   endif
@@ -352,6 +354,8 @@ else
 endif
 
 check_functions = [
+  ['HAVE_PIPE2', 'pipe2'],
+
   # pty
   ['HAVE_GRANTPT', 'grantpt'],
   ['HAVE_POSIX_OPENPT', 'posix_openpt'],

@@ -422,7 +422,7 @@ ide_unix_fd_map_steal_from (IdeUnixFDMap  *self,
   return TRUE;
 }
 
-#ifdef __APPLE__
+#ifndef HAVE_PIPE2
 static int
 pipe2 (int      fd_pair[2],
        unsigned flags)

@@ -28,12 +28,21 @@ G_BEGIN_DECLS
                                         ((c) >= 'a' && (c) <= 'f') ? ((c)-'a'+10) : \
                                         ((c) >= '0' && (c) <= '9') ? ((c)-'0') : \
                                         -1))
-#define _GDK_RGBA_SELECT_COLOR(_str, index3, index6) (sizeof(_str) <= 4 ? _GDK_RGBA_DECODE ((_str)[index3]) : _GDK_RGBA_DECODE ((_str)[index6]))
+/* Index into a color string, clamped modulo the string body. Clang
+ * constant-folds both sides of the ternaries below and errors on
+ * out-of-bounds accesses in the unused branch (-Werror=array-bounds),
+ * so indices must always be in range for the given string length. */
+#define _GDK_RGBA_INDEX(_str, index) ((_str)[(index) % (sizeof(_str) - 1)])
+#define _GDK_RGBA_COMPONENT(_str, component) \
+    (sizeof(_str) <= 4 ? \
+        ((_GDK_RGBA_DECODE ((_str)[component]) << 4) | _GDK_RGBA_DECODE ((_str)[component])) : \
+        ((_GDK_RGBA_DECODE (_GDK_RGBA_INDEX (_str, (component) * 2)) << 4) | \
+          _GDK_RGBA_DECODE (_GDK_RGBA_INDEX (_str, (component) * 2 + 1))))
 #define GDK_RGBA(str) ((GdkRGBA) {\
-    ((_GDK_RGBA_SELECT_COLOR(str, 0, 0) << 4) | _GDK_RGBA_SELECT_COLOR(str, 0, 1)) / 255., \
-    ((_GDK_RGBA_SELECT_COLOR(str, 1, 2) << 4) | _GDK_RGBA_SELECT_COLOR(str, 1, 3)) / 255., \
-    ((_GDK_RGBA_SELECT_COLOR(str, 2, 4) << 4) | _GDK_RGBA_SELECT_COLOR(str, 2, 5)) / 255., \
-    ((sizeof(str) % 4 == 1) ? ((_GDK_RGBA_SELECT_COLOR(str, 3, 6) << 4) | _GDK_RGBA_SELECT_COLOR(str, 3, 7)) : 0xFF) / 255. })
+    _GDK_RGBA_COMPONENT (str, 0) / 255., \
+    _GDK_RGBA_COMPONENT (str, 1) / 255., \
+    _GDK_RGBA_COMPONENT (str, 2) / 255., \
+    (sizeof(str) > 7 ? _GDK_RGBA_COMPONENT (str, 3) : 0xFF) / 255. })
 
 typedef struct _IdeTerminalPaletteData
 {

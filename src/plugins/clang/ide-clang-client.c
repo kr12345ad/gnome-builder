@@ -371,7 +371,11 @@ ide_clang_client_parent_set (IdeObject *object,
   ide_subprocess_launcher_push_argv (launcher, "gdbserver");
   ide_subprocess_launcher_push_argv (launcher, "localhost:8888");
 #endif
-  ide_subprocess_launcher_push_argv (launcher, PACKAGE_LIBEXECDIR"/gnome-builder-clang");
+  {
+    const char *libexec_dir = g_getenv ("GNOME_BUILDER_LIBEXEC_DIR");
+    g_autofree char *helper = g_build_filename (libexec_dir ? libexec_dir : PACKAGE_LIBEXECDIR, "gnome-builder-clang", NULL);
+    ide_subprocess_launcher_push_argv (launcher, helper);
+  }
 
   self->supervisor = ide_subprocess_supervisor_new ();
   ide_subprocess_supervisor_set_launcher (self->supervisor, launcher);
